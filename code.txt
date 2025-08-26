@@ -1,0 +1,194 @@
+// Code is going to start 
+BEGIN: 
+ORG 0000H 
+AJMP MAIN 
+// Mentioning a new symbol. 
+FLAG EQU 07FH 
+SPEAKER EQU  P2.0 
+// If Interrupt is enabled will come to this ISR(interrupt service routine) will go to ACTION 
+label after all this,againback to original work MAIN: label 
+ISR: 
+ORG 000BH 
+LCALL ACTION 
+RETI 
+ORG 0050H 
+// Here,we are selcting TMOD in such a way that we are using timer 0 and timer 1 now with 
+timer 0 we are providind below mentioned values to TH0,TL0 
+// And setting The timer0 to start. 
+MAIN: 
+MOV TMOD,#00010001B      ; 
+MOV IE,#82H        
+MOV TH0,#0DCH 
+MOV TL0,#00H 
+SETB TR0 
+; 
+MOV DPTR,#SONG 
+// Provided Value To DPTR as SONG. 
+// Selecting Value for R0 as 2. 
+MOV R0,#02H 
+// If enters in loop1 label go to PLAY_NOTE label 
+LOOP1: 
+ACALL PLAY_NOTE 
+// Here, with the help of CJNE Command we are checking whether if yes go to next mentioned 
+instruction else go to the required loop i.e. "Carry_ON". 
+CJNE R0,#02H,CARRY_ON     
+// Now go to MAIN: Label. 
+// End of music has been detected so start again. 
+SJMP MAIN           
+// CARRY_ON after entering inthis label will go to PLay LABEL, thereafter USING CLR 
+command on EA AND THEN Using SETB command on FLAG AND EA. 
+// And then label RUN is there use of JNB Command takes place TO CHECK if bit is not 1 go 
+to mentioned loop i.e. STOP there CLR Speaker else 
+// go for below mentioned instructions i.e. to Do label there we are doing comparison Via the 
+help of CJNE Command of R0 with 00 IF NOT EQUAL 
+// GO TO START LABEL there we are providing values TO TH1,TL1 REGISTERS 
+respectively and setting the timer TR1 respectively  
+// Then we are using here label there With the help of JNB if tf1 not equals to 1 then go to 
+HERE again and again and when is 1 so go to below 
+// mentioned instruction there Use CLR TF1,CLR TR1,CLR SPEAKER and after that use sjmp 
+command go to RUN LABEL THERE AGAIN TILL FLAG is not 1 
+// GO TO STOP LABEL THERE GO FOR CLR SPEAKER IF equal to 1 then go to below 
+instruction then go again to DO and all that steps after all this  
+// SUBROUTINE ends . 
+ 
+CARRY_ON: 
+  ACALL PLAY 
+  LJMP LOOP1 
+ 
+// After the end of label PLAY arises going to 
+ 
+PLAY: 
+  
+  CLR EA 
+  SETB FLAG 
+  SETB EA 
+ 
+  RUN: 
+    JNB FLAG,STOP 
+ 
+  DO: 
+    CJNE R0,#00H,START 
+    SJMP RUN 
+ 
+  START: 
+    MOV TH1,R2 
+    MOV TL1,R3 
+    SETB TR1 
+ 
+  HERE:   
+    JNB TF1,HERE 
+ 
+    CLR TF1 
+    CLR TR1 
+    CPL SPEAKER 
+    SJMP RUN 
+ 
+  STOP:   
+    CLR SPEAKER  
+ 
+RET 
+ 
+// Here in PLAY_NOTE label Clearing A,then providing it value via MOVC instruction then 
+providing A's Value to R0,again doing  
+// this steps for R1,R2 and R3,then ends of subroutine takes place.  
+ 
+PLAY_NOTE: 
+  
+  CONTINUE: 
+    CLR A 
+    MOVC A,@A+DPTR 
+    MOV R0,A 
+    INC DPTR 
+  
+    CLR A 
+    MOVC A,@A+DPTR 
+    MOV R1,A 
+    INC DPTR 
+  
+    CLR A 
+    MOVC A,@A+DPTR 
+    MOV R2,A 
+    INC DPTR 
+ 
+    CLR A 
+    MOVC A,@A+DPTR 
+    MOV R3,A 
+INC DPTR 
+RET 
+// Here in ACTION label firstly we"ll clear out TR0, and with the help of CJNE command 
+We"ll check R1 with 00H if not equal go to  
+// DO2 label ELSE CLR FLAG AND THEN GO TO SJMP DO3 and OR ID NOT EQUAL in 
+that DEC R1 register mainly after then go to DO3 label 
+// and in that assigned values TO TH0,TL0 registers respectively after then setting timer0 as 
+SETB TR0 and then ends of subroutine takes place.  
+ACTION: 
+CLR TR0 
+CJNE R1,#00H 
+CLR FLAG 
+SJMP DO3 
+DO2:    DEC R1 
+DO3: 
+MOV TH0,#0DCH 
+MOV TL0,#00H 
+SETB TR0 
+RET 
+,DO2 
+// Here, with the help of Define byte we are going to provide data either in form of 
+binary,hexadecimal,decimal and decimal 
+// Here, way of providing data is in hexadecimal format. 
+SONG:   ; HAPPY BIRTHDAY 
+;         
+R0 R1   R2  R3 
+DB 1,12,0FCH,08FH     ;R0=1 indicates there is a note to played 
+DB 0,6,0,0            
+;R1=0 indicates there is no note to be played 
+  DB 1,6,0FCH,08FH 
+  DB 0,6,0,0 
+  DB 1,24,0FCH,0EFH 
+  DB 0,6,0,0 
+  DB 1,24,0FCH,08FH 
+  DB 0,6,0,0 
+  DB 1,24,0FDH,06CH 
+  DB 0,6,0,0 
+  DB 1,48,0FDH,045H 
+  DB 0,12,0,0 
+  DB 1,12,0FCH,08FH 
+  DB 0,6,0,0 
+  DB 1,6,0FCH,08FH 
+  DB 0,6,0,0 
+  DB 1,24,0FCH,0EFH 
+  DB 0,6,0,0 
+  DB 1,24,0FCH,08FH 
+  DB 0,6,0,0 
+  DB 1,24,0FDH,0B4H 
+  DB 0,6,0,0 
+  DB 1,48,0FDH,06CH 
+  DB 0,24,0,0 
+  DB 1,12,0FCH,08FH 
+  DB 0,6,0,0 
+  DB 1,6,0FCH,08FH 
+  DB 0,6,0,0 
+  DB 1,24,0FEH,048H 
+  DB 0,6,0,0 
+  DB 1,24,0FBH,0E9H 
+  DB 0,6,0,0 
+  DB 1,24,0FDH,06CH 
+  DB 0,6,0,0 
+DB 1,24,0FDH,045H 
+DB 0,6,0,0 
+DB 1,24,0FCH,0EFH 
+DB 0,6,0,0 
+DB 1,12,0FCH,023H 
+DB 0,6,0,0 
+DB 1,6,0FCH,023H 
+DB 0,6,0,0 
+DB 1,24,0FBH,0E9H 
+DB 0,6,0,0 
+DB 1,24,0FDH,06CH 
+DB 0,6,0,0 
+DB 1,24,0FDH,0B4H 
+DB 0,6,0,0 
+DB 1,48,0FDH,06CH 
+DB 2,0,0,0            
+END 
+;R0=2 indicates end of music 
